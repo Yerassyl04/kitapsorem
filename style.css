@@ -1,0 +1,471 @@
+:root {
+  --row-h: 270px;
+  --plank-h: 26px;
+  --shelf-depth: 200px;
+  --pages: #efe4c8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "PT Serif", Georgia, serif;
+  color: #f1e3c8;
+  background-color: #120c07;
+  background-image:
+    radial-gradient(ellipse at 50% 40%, rgba(8,10,14,.30) 0%, rgba(8,7,6,.72) 85%),
+    linear-gradient(180deg, rgba(8,10,16,.45), rgba(10,8,6,.55) 55%, rgba(10,7,4,.82)),
+    url("./assets/meadow.jpg");
+  background-size: cover;
+  background-position: center 40%;
+  background-attachment: fixed;
+  overflow-x: hidden;
+}
+
+/* ---------- Тақырып ---------- */
+.top {
+  text-align: center;
+  padding: 26px 16px 26px;
+}
+.top h1 {
+  margin: 0;
+  font-size: clamp(34px, 6vw, 58px);
+  font-weight: 700;
+  letter-spacing: .03em;
+  color: #f7e4bd;
+  text-shadow:
+    0 0 28px rgba(255, 190, 100, .35),
+    0 2px 2px rgba(0, 0, 0, .8);
+}
+.top h1::after {
+  content: "";
+  display: block;
+  width: 140px;
+  height: 1px;
+  margin: 14px auto 0;
+  background: linear-gradient(90deg, transparent, #d9b36a, transparent);
+}
+/* ---------- Беттер арасындағы мәзір ---------- */
+.site-nav {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  padding: 18px 16px 0;
+  font-size: 15px;
+}
+.site-nav a {
+  color: #d4b88f;
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  text-shadow: 0 1px 2px #000;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.site-nav a:hover { color: #f6e7c9; border-color: rgba(217, 179, 106, .4); }
+.site-nav a[aria-current="page"] {
+  color: #3a2410;
+  text-shadow: none;
+  font-weight: 700;
+  background: linear-gradient(180deg, #f3d995, #c99c47 55%, #a87c2f);
+}
+.site-nav a:focus-visible { outline: 2px solid #f3d995; outline-offset: 2px; }
+
+/* ---------- Іздеу және сұрыптау иконкалары ---------- */
+.tools {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.icon-btn {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(217, 179, 106, .5);
+  background: rgba(20, 12, 6, .6);
+  color: #f3d995;
+  cursor: pointer;
+  backdrop-filter: blur(3px);
+  transition: border-color .2s, background .2s;
+}
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon-btn:hover { border-color: #e9c77e; background: rgba(60, 38, 18, .75); }
+.icon-btn:focus-visible { outline: 2px solid #f3d995; outline-offset: 2px; }
+
+/* Іздеу: иконканы басқанда жазу өрісі ашылады */
+.search {
+  display: flex;
+  align-items: center;
+  border-radius: 999px;
+  transition: background .25s, box-shadow .25s;
+}
+.search input {
+  width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #f6e7c9;
+  font: inherit;
+  font-size: 15px;
+  opacity: 0;
+  transition: width .3s cubic-bezier(.2, .8, .2, 1), padding .3s, opacity .2s;
+}
+.search input::placeholder { color: rgba(241, 227, 200, .5); font-style: italic; }
+.search input::-webkit-search-cancel-button { filter: sepia(1) saturate(3) hue-rotate(5deg); cursor: pointer; }
+.search.open {
+  background: rgba(20, 12, 6, .72);
+  box-shadow: inset 0 0 0 1px rgba(217, 179, 106, .5);
+  backdrop-filter: blur(3px);
+}
+.search.open .icon-btn { border-color: transparent; background: none; }
+.search.open input { width: min(260px, 52vw); padding: 0 16px 0 2px; opacity: 1; }
+.search.empty-result { box-shadow: inset 0 0 0 1px rgba(224, 122, 95, .8); }
+
+/* Іздеу нәтижесі: сәйкес келмейтін кітаптар күңгірттенеді */
+.book .face { transition: filter .35s; }
+.book.dim .face { filter: brightness(.32) saturate(.35); }
+.book.hit .spine { box-shadow: inset 0 0 0 2px rgba(243, 217, 149, .85), 0 0 14px rgba(243, 217, 149, .5); }
+
+/* ---------- Сұрыптау тізімі ---------- */
+.sort {
+  position: relative;
+  z-index: 20;
+}
+
+/* Тізім: батырманың астында, арадағы саңылау тінтуірді жоғалтпайды */
+.sort-menu {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  min-width: 180px;
+  padding-top: 8px;
+  transform: translate(-50%, -6px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .18s, transform .18s, visibility .18s;
+  display: flex;
+  flex-direction: column;
+}
+.sort-menu::before {
+  content: "";
+  position: absolute;
+  inset: 8px 0 0;
+  border-radius: 12px;
+  border: 1px solid rgba(217, 179, 106, .4);
+  background: rgba(24, 14, 7, .94);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .6);
+  backdrop-filter: blur(6px);
+  z-index: -1;
+}
+.sort-menu button {
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  padding: 9px 18px 9px 36px;
+  border: 0;
+  background: none;
+  color: #f1e3c8;
+  cursor: pointer;
+  position: relative;
+}
+.sort-menu button:first-child { margin-top: 6px; }
+.sort-menu button:last-child { margin-bottom: 6px; }
+.sort-menu button:hover,
+.sort-menu button:focus-visible { background: rgba(217, 179, 106, .16); outline: none; }
+.sort-menu button[aria-checked="true"] { color: #f3d995; font-weight: 700; }
+.sort-menu button[aria-checked="true"]::before {
+  content: "✓";
+  position: absolute;
+  left: 15px;
+}
+
+.sort.open .sort-toggle { border-color: #e9c77e; background: rgba(60, 38, 18, .75); }
+@media (hover: hover) {
+  .sort:not(.closing):hover .sort-menu { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+}
+.sort.open .sort-menu { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+/* ---------- Шкаф ---------- */
+.scene {
+  padding: 0 0 90px;
+}
+
+/* Шкаф экранның бүкіл енін алады */
+.case {
+  width: 100%;
+  margin: 0;
+  padding: 30px clamp(14px, 2.2vw, 34px) 34px;
+  border-radius: 0;
+  background-color: #4a2e18;
+  background-image:
+    linear-gradient(90deg, rgba(0,0,0,.45), rgba(0,0,0,0) 3%, rgba(0,0,0,0) 97%, rgba(0,0,0,.45)),
+    linear-gradient(180deg, rgba(255,215,160,.10), rgba(0,0,0,.25)),
+    url("./assets/plank-vertical.jpg");
+  background-size: 100% 100%, 100% 100%, 700px auto;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 225, 180, .25),
+    inset 0 0 0 1px rgba(0, 0, 0, .5),
+    0 50px 90px rgba(0, 0, 0, .75),
+    0 18px 30px rgba(0, 0, 0, .5);
+}
+
+.section + .section { margin-top: 26px; }
+
+.plaque {
+  display: table;
+  margin: 0 auto 16px;
+  padding: 7px 26px;
+  border-radius: 3px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: #3a2410;
+  background: linear-gradient(180deg, #f3d995, #c99c47 55%, #9c7129);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .65),
+    inset 0 -1px 0 rgba(0, 0, 0, .3),
+    0 3px 6px rgba(0, 0, 0, .6);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .4);
+}
+
+.shelf {
+  position: relative;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 0 4px rgba(255, 220, 170, .05);
+}
+
+/* ---------- Бір қатар сөре ---------- */
+.row {
+  position: relative;
+  height: var(--row-h);
+  perspective: 1500px;
+  perspective-origin: 50% 35%;
+  background-color: #2a180c;
+  background-image:
+    linear-gradient(180deg, rgba(0,0,0,.78) 0, rgba(0,0,0,.35) 14%, rgba(0,0,0,0) 40%, rgba(0,0,0,0) 78%, rgba(0,0,0,.45) 100%),
+    radial-gradient(ellipse at 80% 0%, rgba(255, 190, 110, .14), transparent 60%),
+    linear-gradient(rgba(20, 10, 4, .35), rgba(20, 10, 4, .35)),
+    url("./assets/back-panel.jpg");
+  background-size: 100% 100%, 100% 100%, 100% 100%, 900px auto;
+  box-shadow:
+    inset 14px 0 18px -6px rgba(0, 0, 0, .75),
+    inset -14px 0 18px -6px rgba(0, 0, 0, .75);
+}
+
+.row-inner {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 0;
+  bottom: var(--plank-h);
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  transform-style: preserve-3d;
+}
+
+/* Сөренің үстіңгі беті (тереңдікке қарай жатады) */
+.plank-top {
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  bottom: 0;
+  height: var(--shelf-depth);
+  transform-origin: bottom center;
+  transform: rotateX(90deg);
+  background-image:
+    linear-gradient(0deg, rgba(255, 220, 170, .10), rgba(0, 0, 0, .7)),
+    url("./assets/plank.jpg");
+  background-size: 100% 100%, 1100px auto;
+  pointer-events: none;
+}
+
+/* Сөренің алдыңғы қыры */
+.plank-front {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--plank-h);
+  background-image:
+    linear-gradient(180deg, rgba(255, 230, 190, .45) 0, rgba(255, 230, 190, .08) 2px, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, .45)),
+    url("./assets/plank.jpg");
+  background-size: 100% 100%, 1100px auto;
+  background-position: 0 0, 0 35%;
+  box-shadow: 0 8px 12px rgba(0, 0, 0, .55);
+  z-index: 2;
+}
+
+/* ---------- Кітап (3D қорап) ---------- */
+.book {
+  position: relative;
+  flex: none;
+  width: var(--t);
+  height: var(--h);
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--d) / -2));
+  transition: transform .55s cubic-bezier(.2, .8, .2, 1);
+  cursor: pointer;
+  outline: none;
+}
+
+/* Ашылғанда кітап сөре шетінен шығып кетпесін: --shift JS-те есептеледі */
+@media (hover: hover) {
+  .book:hover { transform: translateX(var(--shift, 0px)) translateZ(calc(var(--d) * .62)) rotateY(-70deg); }
+}
+.book.open,
+.book:focus-visible { transform: translateX(var(--shift, 0px)) translateZ(calc(var(--d) * .62)) rotateY(-70deg); }
+/* Өлшеу кезінде (бір сәтке, экранға шықпайды) барлық кітап ашық күйде тұрады */
+.case.no-anim .book { transition: none !important; }
+.case.measuring .book {
+  transform: translateZ(calc(var(--d) * .62)) rotateY(-70deg) !important;
+}
+
+.face {
+  position: absolute;
+  backface-visibility: hidden;
+}
+
+/* Түбі (корешок): Higgsfield шаблоны кітап түсіне боялады */
+.spine {
+  inset: 0;
+  transform: translateZ(calc(var(--d) / 2));
+  background-color: var(--c);
+  background-image:
+    linear-gradient(90deg, rgba(0,0,0,.42), rgba(255,255,255,.10) 26%, rgba(255,255,255,0) 52%, rgba(0,0,0,.38)),
+    var(--spine-img),
+    var(--spine-img);
+  background-size: 100% 100%;
+  background-blend-mode: normal, soft-light, multiply;
+  color: var(--ink);
+  border-radius: 3px 3px 1px 1px;
+  overflow: hidden;
+}
+
+.spine-title {
+  position: absolute;
+  /* атаудың жан-жағында бос орын қалады */
+  top: 19%;
+  bottom: 19%;
+  left: 3px;
+  right: 3px;
+  writing-mode: vertical-rl;
+  display: block;
+  text-align: center;
+  font-size: var(--fs);
+  font-weight: 700;
+  line-height: calc(var(--t) - 6px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: .03em;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .45), 0 -1px 0 rgba(255, 255, 255, .12);
+}
+
+/* Мұқаба (оң жақ қыры) */
+.cover {
+  top: 0;
+  height: 100%;
+  width: var(--d);
+  left: calc((var(--t) - var(--d)) / 2);
+  transform: rotateY(90deg) translateZ(calc(var(--t) / 2));
+  background-color: var(--c);
+  background-image:
+    linear-gradient(90deg, rgba(0,0,0,.5) 0, rgba(0,0,0,.12) 4%, rgba(255,255,255,.08) 6%, rgba(0,0,0,0) 25%),
+    var(--cover-img),
+    var(--cover-img);
+  background-size: 100% 100%;
+  background-blend-mode: normal, soft-light, multiply;
+  color: var(--ink);
+  padding: 22% 16% 26% 18%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+  border-radius: 0 3px 3px 0;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, .45);
+}
+.cover-frame { display: contents; }
+/* Сөреде тұрғанда мұқабаның қыры қиғаш көрінеді: ондағы жазу
+   сығылып, оқылмай қалады. Жазу кітап шыққанда ғана пайда болады. */
+.cover-frame > div { opacity: 0; transition: opacity .25s .1s; }
+.book.open .cover-frame > div,
+.book:focus-visible .cover-frame > div { opacity: 1; }
+@media (hover: hover) { .book:hover .cover-frame > div { opacity: 1; } }
+.cover-author { font-size: 11px; font-style: italic; opacity: .9; }
+.cover-title  { font-size: 15px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.cover-pages  { font-size: 10px; opacity: .8; }
+
+/* Артқы мұқаба (сол жақ қыры) */
+.backcover {
+  top: 0;
+  height: 100%;
+  width: var(--d);
+  left: calc((var(--t) - var(--d)) / 2);
+  transform: rotateY(-90deg) translateZ(calc(var(--t) / 2));
+  background-color: var(--c);
+  background-image: linear-gradient(90deg, rgba(0,0,0,.3), rgba(0,0,0,.05)), var(--cover-img);
+  background-size: 100% 100%;
+  background-blend-mode: normal, multiply;
+}
+
+/* Беттер: артқы қыры мен үсті */
+.edge {
+  inset: 0;
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
+  background: repeating-linear-gradient(90deg, var(--pages) 0 1px, #d9ccab 1px 2px);
+}
+.top-face {
+  left: 0;
+  width: 100%;
+  height: var(--d);
+  top: calc((var(--h) - var(--d)) / 2);
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2));
+  background:
+    linear-gradient(90deg, var(--c) 0 2px, transparent 2px calc(100% - 2px), var(--c) calc(100% - 2px)),
+    repeating-linear-gradient(0deg, var(--pages) 0 1px, #d6c8a6 1px 2px);
+}
+
+/* ---------- Төменгі жазу ---------- */
+.caption {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translate(-50%, 20px);
+  max-width: calc(100% - 32px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(20, 12, 6, .88);
+  border: 1px solid rgba(240, 212, 138, .35);
+  color: #f6e7c9;
+  font-size: 15px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s, transform .25s;
+  backdrop-filter: blur(4px);
+}
+.caption.show { opacity: 1; transform: translate(-50%, 0); }
+.caption em { color: #c9ad86; }
+
+@media (max-width: 600px) {
+  :root { --row-h: 240px; }
+  .scene { padding: 0 6px 32px; }
+  .case { padding: 16px 12px 20px; }
+  body { background-attachment: scroll; }
+}

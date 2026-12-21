@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кітап сөрем · Оқығандарым</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Бөлімдер">
+    <a href="./index.html">Басты бет</a>
+    <a href="./shelf.html" aria-current="page">Кітап сөрем</a>
+    <a href="./analytics.html">Аналитика</a>
+  </nav>
+
+  <header class="top">
+    <h1>Кітап сөрем</h1>
+    <div class="tools">
+      <div class="search" id="search">
+        <button type="button" class="icon-btn" id="search-toggle" aria-label="Іздеу" title="Іздеу">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        </button>
+        <input type="search" id="search-input" placeholder="Кітап немесе автор…" autocomplete="off" aria-label="Кітап немесе автор бойынша іздеу">
+      </div>
+      <div class="sort" id="sort">
+        <button type="button" class="icon-btn sort-toggle" id="sort-toggle" aria-label="Сұрыптау" title="Сұрыптау" aria-haspopup="true" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M7 20l-3.5-3.5M7 20l3.5-3.5M17 20V4M17 4l-3.5 3.5M17 4l3.5 3.5"/></svg>
+        </button>
+        <div class="sort-menu" role="menu" aria-label="Сұрыптау">
+          <button type="button" role="menuitemradio" data-sort="default">Әдепкі</button>
+          <button type="button" role="menuitemradio" data-sort="title">Атауы</button>
+          <button type="button" role="menuitemradio" data-sort="author">Авторы</button>
+          <button type="button" role="menuitemradio" data-sort="pages">Қалыңдығы</button>
+          <button type="button" role="menuitemradio" data-sort="color">Түсі</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="scene">
+    <main class="case" id="case"></main>
+  </div>
+
+  <div class="caption" id="caption" aria-live="polite"></div>
+
+  <script src="./books.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
